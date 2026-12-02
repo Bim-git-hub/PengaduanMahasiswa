@@ -40,4 +40,4 @@ jobs:
         run: composer test
 
       - name: Security audit
-        run: composer audit --audit-level=high || true
+        run: composer audit
