@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: suarauntad
+    runtime: php
+    plan: free
+    buildCommand: composer install --no-interaction --prefer-dist --no-progress && php spark migrate && php spark db:seed SuaraUntadSeeder
+    startCommand: php spark serve --host=0.0.0.0 --port=$PORT
+    healthCheckPath: /health
+    envVars:
+      - key: CI_ENVIRONMENT
+        value: production
+      - key: app.baseURL
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
