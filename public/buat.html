@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buat Pengaduan — SuaraUntad</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="top"><div class="container">
+  <a class="brand" href="/index.html">SuaraUntad</a>
+  <div class="links"><a href="/buat.html">Buat Pengaduan</a><a href="/lacak.html">Lacak Tiket</a></div>
+</div></nav>
+
+<main class="container" style="max-width:760px">
+  <p class="eyebrow">Beranda / Buat Pengaduan</p>
+  <h1>Buat Pengaduan</h1>
+  <p class="muted mt">Lengkapi data berikut. Judul minimal 5 karakter, uraian minimal 20 karakter. Hanya spasi ditolak.</p>
+
+  <section id="success" class="card mt" hidden></section>
+
+  <form id="form" class="card mt" novalidate>
+    <div id="formAlert" class="alert" role="alert" hidden></div>
+
+    <div class="field" id="f-category">
+      <label for="category">Kategori <span class="err" aria-hidden="true">*</span></label>
+      <select id="category" name="category" required>
+        <option value="">— Pilih kategori —</option>
+        <option>Akademik</option>
+        <option>Fasilitas</option>
+        <option>Layanan</option>
+        <option>Lainnya</option>
+      </select>
+      <span class="err" data-err="category"></span>
+    </div>
+
+    <div class="field" id="f-title">
+      <label for="title">Judul <span class="err" aria-hidden="true">*</span></label>
+      <input id="title" name="title" type="text" required minlength="5" maxlength="150" placeholder="Ringkas masalahnya">
+      <span class="err" data-err="title"></span>
+    </div>
+
+    <div class="field" id="f-description">
+      <label for="description">Uraian <span class="err" aria-hidden="true">*</span></label>
+      <textarea id="description" name="description" required minlength="20" maxlength="2000" placeholder="Ceritakan detail: kapan, di mana, apa yang terjadi"></textarea>
+      <span class="err" data-err="description"></span>
+    </div>
+
+    <div class="field">
+      <label class="switch"><input id="is_anonymous" name="is_anonymous" type="checkbox" checked> Rahasiakan identitas saya (anonim)</label>
+      <p class="muted" style="font-size:12px;margin-top:4px">Pada pengaduan anonim, nama pelapor tidak disimpan dan tidak ditampilkan.</p>
+    </div>
+
+    <div class="field" id="f-reporter" hidden>
+      <label for="reporter_name">Nama pelapor (opsional)</label>
+      <input id="reporter_name" name="reporter_name" type="text" maxlength="100">
+    </div>
+
+    <button type="submit" id="submit" class="btn btn-primary" style="width:100%">Kirim Pengaduan</button>
+  </form>
+</main>
+
+<footer><div class="container">SuaraUntad · Universitas Tadulako</div></footer>
+
+<script src="/assets/app.js"></script>
+<script>
+const form = document.getElementById('form');
+const submit = document.getElementById('submit');
+const anon = document.getElementById('is_anonymous');
+anon.addEventListener('change', () => { document.getElementById('f-reporter').hidden = anon.checked; });
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearErrors();
+  const data = {
+    category: form.category.value.trim(),
+    title: form.title.value.trim(),
+    description: form.description.value.trim(),
+    is_anonymous: anon.checked,
+    reporter_name: form.reporter_name.value.trim(),
+  };
+  submit.disabled = true; // FR-05 prevent double submit
+  try {
+    const { ok, status, data: res } = await api.post('/api/complaints', data);
+    if (ok) { showSuccess(res); return; }
+    if (status === 409) { showAlert(res.message || 'Pengaduan ganda dalam 24 jam.'); return; }
+    if (res && res.errors) { showErrors(res.errors); return; }
+    showAlert((res && res.message) || 'Gagal mengirim pengaduan. Coba lagi.');
+  } catch (err) {
+    showAlert('Terjadi kesalahan jaringan. Coba lagi.');
+  } finally { submit.disabled = false; }
+});
+
+function clearErrors() {
+  document.querySelectorAll('[data-err]').forEach(el => el.textContent = '');
+  document.querySelectorAll('.field.invalid').forEach(el => el.classList.remove('invalid'));
+  document.getElementById('formAlert').hidden = true;
+}
+function showAlert(msg) { const a = document.getElementById('formAlert'); a.textContent = msg; a.hidden = false; }
+function showErrors(errors) {
+  for (const [k, msg] of Object.entries(errors)) {
+    const el = document.querySelector(`[data-err="${k}"]`);
+    if (el) { el.textContent = msg; el.closest('.field').classList.add('invalid'); }
+  }
+}
+function showSuccess(res) {
+  form.hidden = true;
+  const s = document.getElementById('success');
+  s.hidden = false;
+  s.innerHTML = `<h2>Pengaduan terkirim!</h2>
+    <p class="muted">Simpan nomor tiket ini untuk memantau status.</p>
+    <p class="big-num ticket mt">${esc(res.ticket_code)}</p>
+    <p class="muted">${esc(res.category)} · ${esc(res.title)}</p>
+    <p class="mt"><a class="btn btn-primary" href="/lacak.html?code=${encodeURIComponent(res.ticket_code)}">Lacak tiket</a>
+    <a class="btn btn-secondary" href="/buat.html">Buat pengaduan lain</a></p>`;
+}
+</script>
+</body>
+</html>

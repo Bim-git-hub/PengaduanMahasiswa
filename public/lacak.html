@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lacak Pengaduan — SuaraUntad</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="top"><div class="container">
+  <a class="brand" href="/index.html">SuaraUntad</a>
+  <div class="links"><a href="/buat.html">Buat Pengaduan</a><a href="/lacak.html">Lacak Tiket</a></div>
+</div></nav>
+
+<main class="container" style="max-width:760px">
+  <p class="eyebrow">Beranda / Lacak Pengaduan</p>
+  <h1>Lacak Pengaduan</h1>
+  <form id="search" class="mt" style="display:flex;gap:10px;flex-wrap:wrap">
+    <input id="code" type="text" placeholder="Nomor tiket, mis. PGD-0001" style="flex:1;min-width:200px" aria-label="Nomor tiket">
+    <button class="btn btn-primary" type="submit">Cari Tiket</button>
+  </form>
+
+  <section id="result" class="mt"></section>
+</main>
+
+<footer><div class="container">SuaraUntad · Universitas Tadulako</div></footer>
+
+<script src="/assets/app.js"></script>
+<script>
+const STAGE = ['Menunggu', 'Diverifikasi', 'Diproses', 'Selesai'];
+const form = document.getElementById('search');
+const result = document.getElementById('result');
+
+form.addEventListener('submit', (e) => { e.preventDefault(); const c = document.getElementById('code').value.trim(); if (c) load(c); });
+
+function timeline(status) {
+  const idx = STAGE.indexOf(status);
+  return '<ol class="timeline">' + STAGE.map((s, i) =>
+    `<li class="${i <= idx ? 'done' : ''}"><strong>${s}</strong> ${i < idx ? '· selesai' : i === idx ? '· tahap aktif' : '· Menunggu'}</li>`).join('') + '</ol>';
+}
+
+async function load(code) {
+  result.innerHTML = '<p class="muted">Memuat…</p>';
+  const { ok, data } = await api.get('/api/complaints/' + encodeURIComponent(code));
+  if (!ok || !data) {
+    result.innerHTML = `<div class="card center"><h2>Tiket tidak ditemukan</h2><p class="muted">Periksa kembali nomor tiket. <a href="/buat.html">Buat pengaduan baru</a>.</p></div>`;
+    return;
+  }
+  const responses = (data.responses || []).map(r =>
+    `<div class="card" style="margin-bottom:10px"><p>${esc(r.message)}</p><p class="muted" style="font-size:12px">${esc(r.created_at)}</p></div>`).join('');
+  result.innerHTML = `
+    <article class="card">
+      <p class="ticket big-num">${esc(data.ticket_code)}</p>
+      <p><span class="badge ${esc(data.status)}">${esc(data.status)}</span> <span class="muted">${esc(data.category)}</span></p>
+      <h2 class="mt">${esc(data.title)}</h2>
+      <p>${esc(data.description)}</p>
+      <p class="muted" style="font-size:12px">Dikirim ${esc(data.created_at)} · ${data.is_anonymous ? 'Anonim' : 'Tidak anonim'}</p>
+      ${timeline(data.status)}
+      <h3 class="mt">Tanggapan</h3>
+      ${responses || '<p class="muted">Belum ada tanggapan.</p>'}
+    </article>`;
+}
+
+// prefill from ?code=
+const params = new URLSearchParams(location.search);
+if (params.get('code')) { document.getElementById('code').value = params.get('code'); load(params.get('code')); }
+</script>
+</body>
+</html>

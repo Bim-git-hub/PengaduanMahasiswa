@@ -1,0 +1,68 @@
+/* SuaraUntad design tokens (PRD + Laporan Perancangan UI) */
+:root{
+  --ink:#0B1220; --mut:#566074; --blue:#2563EB; --blue-press:#1D4ED8;
+  --bd:#E4E8EF; --bg2:#F5F6F8; --white:#fff;
+  --sky1:#BFDDF5; --sky2:#E6F2FB; --focus:#93B8FF;
+  --st-menunggu:#566074; --st-diverifikasi:#B45309; --st-diproses:#2563EB; --st-selesai:#15803D;
+  --err:#B91C1C; --err-bg:#FEF2F2; --err-bd:#FECACA;
+  --radius:16px; --radius-lg:28px; --maxw:1180px;
+  --font:'DM Sans',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);color:var(--ink);background:#fff;line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--blue);text-decoration:none}
+img{max-width:100%}
+.container{max-width:var(--maxw);margin:0 auto;padding:0 20px;width:100%}
+nav.top{border-bottom:1px solid var(--bd);background:#fff;position:sticky;top:0;z-index:10}
+nav.top .container{display:flex;align-items:center;gap:20px;min-height:64px}
+nav.top .brand{font-weight:700;color:var(--ink);font-size:18px}
+nav.top .links{display:flex;gap:18px;margin-left:auto;align-items:center}
+main{flex:1;padding:32px 0 56px}
+footer{border-top:1px solid var(--bd);padding:24px 0;color:var(--mut);font-size:13px;text-align:center}
+.hero{background:linear-gradient(180deg,var(--sky1),var(--sky2));border-radius:var(--radius-lg);padding:56px 32px;text-align:center}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;font-weight:700}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px;font-weight:700}
+h3{font-size:18px;margin-bottom:8px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:8px}
+.lead{color:var(--mut);max-width:640px;margin:12px auto 0}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:12px 22px;min-height:48px;line-height:1.2}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-press)}
+.btn-secondary{background:#fff;color:var(--ink);border:1px solid var(--bd)}
+.btn-danger{background:var(--err);color:#fff}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--radius);padding:24px}
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.mt{margin-top:24px}.mb{margin-bottom:24px}
+label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+input,select,textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--bd);border-radius:var(--radius);min-height:48px;background:#fff;color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.field{margin-bottom:16px}
+.err{color:var(--err);font-size:13px;margin-top:6px;display:block}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:#DC2626;background:#FFF7F7}
+.alert{background:var(--err-bg);border:1px solid var(--err-bd);color:#991B1B;border-radius:var(--radius);padding:12px 14px;margin-bottom:16px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff}
+.badge.Menunggu{background:var(--st-menunggu)}
+.badge.Diverifikasi{background:var(--st-diverifikasi)}
+.badge.Diproses{background:var(--st-diproses)}
+.badge.Selesai{background:var(--st-selesai)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bd);border-radius:var(--radius);overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd);font-size:14px}
+th{background:var(--bg2);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.switch{display:flex;align-items:center;gap:10px;font-weight:400}
+.switch input{width:auto;min-height:0}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:20px}
+.muted{color:var(--mut)}
+.timeline{list-style:none;margin-top:16px}
+.timeline li{padding:10px 0 10px 18px;border-left:2px solid var(--bd);position:relative}
+.timeline li.done{border-color:var(--blue)}
+.ticket{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.02em}
+.center{text-align:center}
+.big-num{font-size:40px;font-weight:700;letter-spacing:.02em}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--radius);padding:14px}
+.kpi b{display:block;font-size:26px}
+@media(max-width:700px){nav.top .links{gap:10px}.hero{padding:36px 18px}}
