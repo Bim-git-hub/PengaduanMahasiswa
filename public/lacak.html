@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lacak Pengaduan — SuaraUntad</title>
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="assets/style.css">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <nav class="top"><div class="container">
-  <a class="brand" href="/index.html">SuaraUntad</a>
-  <div class="links"><a href="/buat.html">Buat Pengaduan</a><a href="/lacak.html">Lacak Tiket</a></div>
+  <a class="brand" href="index.html">SuaraUntad</a>
+  <div class="links"><a href="buat.html">Buat Pengaduan</a><a href="lacak.html">Lacak Tiket</a></div>
 </div></nav>
 
 <main class="container" style="max-width:760px">
@@ -26,7 +26,7 @@
 
 <footer><div class="container">SuaraUntad · Universitas Tadulako</div></footer>
 
-<script src="/assets/app.js"></script>
+<script src="assets/app.js"></script>
 <script>
 const STAGE = ['Menunggu', 'Diverifikasi', 'Diproses', 'Selesai'];
 const form = document.getElementById('search');
@@ -44,7 +44,7 @@ async function load(code) {
   result.innerHTML = '<p class="muted">Memuat…</p>';
   const { ok, data } = await api.get('/api/complaints/' + encodeURIComponent(code));
   if (!ok || !data) {
-    result.innerHTML = `<div class="card center"><h2>Tiket tidak ditemukan</h2><p class="muted">Periksa kembali nomor tiket. <a href="/buat.html">Buat pengaduan baru</a>.</p></div>`;
+    result.innerHTML = `<div class="card center"><h2>Tiket tidak ditemukan</h2><p class="muted">Periksa kembali nomor tiket. <a href="buat.html">Buat pengaduan baru</a>.</p></div>`;
     return;
   }
   const responses = (data.responses || []).map(r =>

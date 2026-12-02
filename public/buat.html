@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Buat Pengaduan — SuaraUntad</title>
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="assets/style.css">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <nav class="top"><div class="container">
-  <a class="brand" href="/index.html">SuaraUntad</a>
-  <div class="links"><a href="/buat.html">Buat Pengaduan</a><a href="/lacak.html">Lacak Tiket</a></div>
+  <a class="brand" href="index.html">SuaraUntad</a>
+  <div class="links"><a href="buat.html">Buat Pengaduan</a><a href="lacak.html">Lacak Tiket</a></div>
 </div></nav>
 
 <main class="container" style="max-width:760px">
@@ -63,7 +63,7 @@
 
 <footer><div class="container">SuaraUntad · Universitas Tadulako</div></footer>
 
-<script src="/assets/app.js"></script>
+<script src="assets/app.js"></script>
 <script>
 const form = document.getElementById('form');
 const submit = document.getElementById('submit');
@@ -113,7 +113,7 @@ function showSuccess(res) {
     <p class="big-num ticket mt">${esc(res.ticket_code)}</p>
     <p class="muted">${esc(res.category)} · ${esc(res.title)}</p>
     <p class="mt"><a class="btn btn-primary" href="/lacak.html?code=${encodeURIComponent(res.ticket_code)}">Lacak tiket</a>
-    <a class="btn btn-secondary" href="/buat.html">Buat pengaduan lain</a></p>`;
+    <a class="btn btn-secondary" href="buat.html">Buat pengaduan lain</a></p>`;
 }
 </script>
 </body>
