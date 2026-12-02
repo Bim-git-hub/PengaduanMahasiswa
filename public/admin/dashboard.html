@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Admin — SuaraUntad</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="top"><div class="container">
+  <a class="brand" href="/admin/dashboard.html">SuaraUntad · Admin</a>
+  <div class="links"><a href="/index.html">Beranda</a><a href="#" id="logout">Keluar</a></div>
+</div></nav>
+
+<main class="container">
+  <h1>Dashboard Admin</h1>
+
+  <div class="kpis mt">
+    <div class="kpi"><b id="k-total">0</b><span class="muted">Total</span></div>
+    <div class="kpi"><b id="k-menunggu">0</b><span class="muted">Menunggu</span></div>
+    <div class="kpi"><b id="k-proses">0</b><span class="muted">Berjalan</span></div>
+    <div class="kpi"><b id="k-selesai">0</b><span class="muted">Selesai</span></div>
+  </div>
+
+  <div class="card mb" style="display:flex;gap:10px;flex-wrap:wrap">
+    <select id="status" style="max-width:200px"><option value="">Semua status</option><option>Menunggu</option><option>Diverifikasi</option><option>Diproses</option><option>Selesai</option></select>
+    <input id="q" type="text" placeholder="Cari judul / uraian / tiket" style="flex:1;min-width:200px">
+  </div>
+
+  <div id="tableWrap"></div>
+  <div class="pager"><button class="btn btn-secondary" id="prev">Sebelumnya</button><span id="pageInfo" class="muted"></span><button class="btn btn-secondary" id="next">Berikutnya</button></div>
+</main>
+
+<script src="/assets/app.js"></script>
+<script>
+let page = 1, pages = 1;
+const statusSel = document.getElementById('status');
+const qInput = document.getElementById('q');
+
+async function load() {
+  const params = new URLSearchParams({ page, per: 6 });
+  if (statusSel.value) params.set('status', statusSel.value);
+  if (qInput.value.trim()) params.set('q', qInput.value.trim());
+  const { ok, status, data } = await api.get('/api/admin/complaints?' + params);
+  if (status === 401) { location.href = '/admin/login.html'; return; }
+  if (!ok) { document.getElementById('tableWrap').innerHTML = '<p class="alert">Gagal memuat data.</p>'; return; }
+
+  pages = data.pages || 1;
+  renderTable(data.data);
+  renderKpis(data.data, data.total);
+  document.getElementById('pageInfo').textContent = `Halaman ${data.page} dari ${pages}`;
+  document.getElementById('prev').disabled = data.page <= 1;
+  document.getElementById('next').disabled = data.page >= pages;
+}
+
+function renderKpis(rows, total) {
+  document.getElementById('k-total').textContent = total;
+  document.getElementById('k-menunggu').textContent = rows.filter(r => r.status === 'Menunggu').length;
+  document.getElementById('k-proses').textContent = rows.filter(r => ['Diverifikasi','Diproses'].includes(r.status)).length;
+  document.getElementById('k-selesai').textContent = rows.filter(r => r.status === 'Selesai').length;
+}
+
+function renderTable(rows) {
+  if (!rows.length) { document.getElementById('tableWrap').innerHTML = '<div class="card center muted">Keadaan kosong: tidak ada tiket yang cocok.</div>'; return; }
+  document.getElementById('tableWrap').innerHTML = `<table><thead><tr><th>ID</th><th>Judul</th><th>Kategori</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody>` +
+    rows.map(r => `<tr>
+      <td class="ticket">${esc(r.ticket_code)}</td>
+      <td>${esc(r.title)}</td>
+      <td>${esc(r.category)}</td>
+      <td><span class="badge ${esc(r.status)}">${esc(r.status)}</span></td>
+      <td class="muted" style="font-size:12px">${esc(r.created_at)}</td>
+      <td class="row-actions">
+        <a class="btn btn-secondary" style="min-height:36px;padding:6px 12px" href="/admin/detail.html?id=${r.id}">Detail</a>
+        <button class="btn btn-secondary" style="min-height:36px;padding:6px 12px" data-advance="${r.id}" data-status="${esc(r.status)}">Majukan</button>
+        <button class="btn btn-danger" style="min-height:36px;padding:6px 12px" data-del="${r.id}">Hapus</button>
+      </td></tr>`).join('') + '</tbody></table>';
+}
+
+document.getElementById('tableWrap').addEventListener('click', async (e) => {
+  const adv = e.target.closest('[data-advance]');
+  const del = e.target.closest('[data-del]');
+  if (adv) {
+    const cur = STATUSES.indexOf(adv.dataset.status);
+    const next = STATUSES[Math.min(cur + 1, STATUSES.length - 1)];
+    await api.patch(`/api/admin/complaints/${adv.dataset.advance}/status`, { status: next });
+    load();
+  }
+  if (del) {
+    // FR-10 confirmation dialog
+    if (!confirm('Hapus pengaduan ini? Tiket akan ditandai terhapus.')) return;
+    const { ok, status } = await api.del(`/api/admin/complaints/${del.dataset.del}`);
+    if (!ok && status === 401) { location.href = '/admin/login.html'; return; }
+    load();
+  }
+});
+
+statusSel.addEventListener('change', () => { page = 1; load(); });
+let t; qInput.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { page = 1; load(); }, 300); });
+document.getElementById('prev').addEventListener('click', () => { if (page > 1) { page--; load(); } });
+document.getElementById('next').addEventListener('click', () => { if (page < pages) { page++; load(); } });
+document.getElementById('logout').addEventListener('click', async (e) => { e.preventDefault(); await api.post('/api/admin/logout', {}); location.href = '/admin/login.html'; });
+
+load();
+</script>
+</body>
+</html>

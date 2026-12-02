@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk Admin — SuaraUntad</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="container" style="max-width:420px;padding-top:64px">
+  <p class="eyebrow center">Admin Unit</p>
+  <h1 class="center">Masuk Admin</h1>
+  <form id="login" class="card mt" novalidate>
+    <div id="alert" class="alert" role="alert" hidden></div>
+    <div class="field"><label for="username">Username</label><input id="username" type="text" required autocomplete="username"></div>
+    <div class="field"><label for="password">Kata sandi</label><input id="password" type="password" required autocomplete="current-password"></div>
+    <button class="btn btn-primary" style="width:100%" type="submit" id="submit">Masuk</button>
+  </form>
+  <p class="muted center mt" style="font-size:13px"><a href="/index.html">← Kembali ke Beranda</a></p>
+</main>
+<script src="/assets/app.js"></script>
+<script>
+document.getElementById('login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const submit = document.getElementById('submit'); submit.disabled = true;
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  try {
+    const { ok, data } = await api.post('/api/admin/login', { username, password });
+    if (ok) { location.href = '/admin/dashboard.html'; return; }
+    const a = document.getElementById('alert'); a.textContent = (data && data.message) || 'Kredensial salah.'; a.hidden = false;
+  } catch (err) {
+    const a = document.getElementById('alert'); a.textContent = 'Kesalahan jaringan.'; a.hidden = false;
+  } finally { submit.disabled = false; }
+});
+</script>
+</body>
+</html>
