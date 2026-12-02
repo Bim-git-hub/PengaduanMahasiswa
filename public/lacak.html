@@ -66,5 +66,6 @@ async function load(code) {
 const params = new URLSearchParams(location.search);
 if (params.get('code')) { document.getElementById('code').value = params.get('code'); load(params.get('code')); }
 </script>
+<script type="module" src="assets/motion.js"></script>
 </body>
 </html>
