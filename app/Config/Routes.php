@@ -22,7 +22,9 @@ $routes->group('api/admin', ['filter' => 'auth'], static function ($routes) {
     $routes->delete('complaints/(:num)', 'Admin::delete/$1');
 });
 
-// 404
+// 404: return string body (CI4 echoes override output); do NOT return RedirectResponse.
 $routes->set404Override(static function () {
-    return redirect()->to('404.html');
+    $file = FCPATH . '404.html';
+
+    return is_file($file) ? (string) file_get_contents($file) : '404 Not Found';
 });
