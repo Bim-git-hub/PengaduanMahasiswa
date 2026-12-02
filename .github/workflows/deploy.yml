@@ -13,10 +13,13 @@ jobs:
     environment: production
     steps:
       - name: Trigger deploy
+        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
         run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
 
       - name: Wait for service
+        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' && secrets.APP_URL != '' }}
         run: sleep 60
 
       - name: Health check
+        if: ${{ secrets.APP_URL != '' }}
         run: curl -fsS "${{ secrets.APP_URL }}/health"
